@@ -1,0 +1,1 @@
+This is the most straightforward of the background processing modules. It unconditionally converts resources at the configured rates.
