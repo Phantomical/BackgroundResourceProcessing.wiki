@@ -45,7 +45,7 @@ Here's an example showing the easiest way to unambiguously make this work for al
 
 This uses a somewhat obscure MM feature to annotate the nodes with their index (namely, that you can modify keys outside the current node). It then copies the original node in order to create one `ModuleBackgroundConditionalConverter` for each `ModuleGenerator` on the part.
 
-## Use with a modded module
+### Use with a modded module
 This comes from the SystemHeat integration for BRP. [`ModuleSystemHeatFissionReactor`][SystemHeatReactor] has a `Enabled` field, indicating whether the reactor is enabled, and a `LastUpdateTime` field that gets used to determine how much catching up needs to be done on loading. We also need to synthesize an `ElectricCharge` output resource from the `ElectricalGeneration` float curve on the node.
 
 This also uses the index counter trick from the example above.
