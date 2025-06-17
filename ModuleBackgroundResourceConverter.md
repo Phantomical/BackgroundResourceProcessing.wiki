@@ -11,7 +11,7 @@ Target Module Selection
 - `TargetIndex` (optional) - The index of the converter in the list of all converters with the same module name.
 - `ConverterName` (optional) - The converter name field of the target module.
 
-Collectively, `TargetModule`, `TargetIndex`, and `ConverterName` are used to uniquely identify a single module that is derived from `ModuleResourceConverter` on the same part. You should always specify at least one of `ConverterIndex` or `ConverterName`, but it is preferable to specify both.
+Collectively, `TargetModule`, `TargetIndex`, and `ConverterName` are used to uniquely identify a single module that is derived from `ModuleResourceConverter` on the same part. You should always specify at least one of `TargetIndex` or `ConverterName`, but it is preferable to specify both.
 
 Efficiency Multipliers
 - `EfficiencyBonus` (optional) - Specify an efficiency bonus to use instead of using the one on the linked converter module.
