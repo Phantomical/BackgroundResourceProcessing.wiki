@@ -7,11 +7,11 @@ This the background equivalent of `ModuleResourceConverter`. It gets automatical
 - `ConvertByMass` (optional) - Indicates that input and output rates are specified in units of tons/s instead of KSP units.
 
 Target Module Selection
-- `ConverterModule` (required) - The name of the target module that will be inspected to determine efficiency.
-- `ConverterIndex` (optional) - The index of the converter in the list of all converters with the same name.
+- `TargetModule` (required) - The name of the target module that will be inspected to determine efficiency.
+- `TargetIndex` (optional) - The index of the converter in the list of all converters with the same module name.
 - `ConverterName` (optional) - The converter name field of the target module.
 
-Collectively, `ConverterModule`, `ConverterIndex`, and `ConverterName` are used to uniquely identify a single module that is derived from `ModuleResourceConverter` on the same part. You should always specify at least one of `ConverterIndex` or `ConverterName`, but it is preferable to specify both.
+Collectively, `TargetModule`, `TargetIndex`, and `ConverterName` are used to uniquely identify a single module that is derived from `ModuleResourceConverter` on the same part. You should always specify at least one of `ConverterIndex` or `ConverterName`, but it is preferable to specify both.
 
 Efficiency Multipliers
 - `EfficiencyBonus` (optional) - Specify an efficiency bonus to use instead of using the one on the linked converter module.
