@@ -6,8 +6,7 @@ This is enough to configure many simple consumers and some producers.
 - `priority` (optional) - The priority used when determining which converters to activate when resources are constrained. This can be any integer value, but is constrained to [-10, 10] internally. Defaults to 0.
 
 ## Nodes
-- `INPUT_RESOURCE` - Specifies an input resource and the rate at which it should be consumed by this converter.
-- `OUTPUT_RESOURCE` - Specifies an output resource and the rate at which it should be produced by this converter.
+See [Specifying Inputs, Outputs, and Requirements](./Specifying-Inputs,-Outputs,-and-Requirements).
 
 ## Examples
 ### Probe Cores / `ModuleCommand`
