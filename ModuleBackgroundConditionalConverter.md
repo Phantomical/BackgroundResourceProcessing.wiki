@@ -12,8 +12,7 @@ These fields control which fields will be read/written on the target module
 - `LastUpdateField` (optional) - A field to overwrite with the current time when resuming. This is useful for suppressing existing catch-up code in the module.
 
 ## Nodes
-- `INPUT_RESOURCE` - Specifies an input resource and the rate at which it should be consumed by this converter.
-- `OUTPUT_RESOURCE` - Specifies an output resource and the rate at which it should be produced by this converter.
+See [Specifying Inputs, Outputs, and Requirements](./Specifying-Inputs,-Outputs,-and-Requirements).
 
 ## Examples
 ### Selecting a Target Module
