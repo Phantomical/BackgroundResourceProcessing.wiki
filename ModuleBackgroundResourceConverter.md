@@ -16,7 +16,7 @@ Collectively, `ConverterModule`, `ConverterIndex`, and `ConverterName` are used 
 Efficiency Multipliers
 - `EfficiencyBonus` (optional) - Specify an efficiency bonus to use instead of using the one on the linked converter module.
 - `MaximumThermalEfficiency` (optional) - Specify a maximum thermal efficiency instead of using the one on the linked converter module.
-- `EfficiencyMultiplier` (optional) - An additional efficiency multiplier on top of other multipliers.
+- `EfficiencyMultiplier` (optional) - An additional efficiency multiplier on top of other multipliers. This one doesn't override anything, so you can use it if you have additional behaviour to add.
 
 ## Nodes
 See [Specifying Inputs, Outputs, and Requirements](./Specifying-Inputs,-Outputs,-and-Requirements)
