@@ -19,6 +19,5 @@ Efficiency Multipliers
 - `EfficiencyMultiplier` (optional) - An additional efficiency multiplier on top of other multipliers.
 
 ## Nodes
-- `INPUT_RESOURCE` - Specifies an input resource and the rate at which it should be consumed by this converter.
-- `OUTPUT_RESOURCE` - Specifies an output resource and the rate at which it should be produced by this converter.
+See [Specifying Inputs, Outputs, and Requirements](./Specifying-Inputs,-Outputs,-and-Requirements)
 
