@@ -4,3 +4,4 @@
 - [ModuleBackgroundConditionalConverter](./ModuleBackgroundConditionalConverter)
 - [ModuleBackgroundConstantConverter](./ModuleBackgroundConstantConverter)
 - [ModuleBackgroundResourceConverter](./ModuleBackgroundResourceConverter)
+- [ModuleBackgroundResourceHarvester](./ModuleBackgroundResourceHarvester)
