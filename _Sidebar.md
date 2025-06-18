@@ -7,3 +7,4 @@
 - [ModuleBackgroundConstantConverter](./ModuleBackgroundConstantConverter)
 - [ModuleBackgroundResourceConverter](./ModuleBackgroundResourceConverter)
 - [ModuleBackgroundResourceHarvester](./ModuleBackgroundResourceHarvester)
+- [ModuleBackgroundScienceConverter](./ModuleBackgroundScienceConverter)
