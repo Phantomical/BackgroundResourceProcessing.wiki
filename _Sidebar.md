@@ -3,8 +3,10 @@
 - [Specifying Module Targets](./Specifying-Module-Targets)
 
 #### [Modules](./Modules)
+- [ModuleBackgroundConverter](./Modules#ModuleBackgroundConverter)
 - [ModuleBackgroundConditionalConverter](./Modules#ModuleBackgroundConditionalConverter)
-- [ModuleBackgroundConstantConverter](./Modules#ModuleBackgroundConstantConverter)
 - [ModuleBackgroundResourceConverter](./Modules#ModuleBackgroundResourceConverter)
 - [ModuleBackgroundResourceHarvester](./Modules#ModuleBackgroundResourceHarvester)
 - [ModuleBackgroundScienceConverter](./Modules#ModuleBackgroundScienceConverter)
+- [ModuleBackgroundAsteroidDrill](./Modules#ModuleBackgroundAsteroidDrill-and-ModuleBackgroundCometDrill)
+- [ModuleBackgroundCometDrill](./Modules#ModuleBackgroundAsteroidDrill-and-ModuleBackgroundCometDrill)
