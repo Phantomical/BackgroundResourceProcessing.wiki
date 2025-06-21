@@ -1,1 +1,3 @@
-Welcome to the BackgroundResourceProcessing wiki!
+BackgroundResourceProcessing is a mod which replaces how resources are processed in the background. Stock KSP has converters try to do one giant chunk of work when a ship is loaded. This quickly falls apart once you have multiple converters or your ship does not have giant buffers. BackgroundResourceProcessing makes resource processing work in the background regardless of how complex your resource processing chain is or how big the tanks on your ship are.
+
+It adds no new parts, and should be compatible with existing saves.
