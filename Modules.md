@@ -4,7 +4,7 @@ When you are adding support for BRP to a new mod (whether as part of the mod its
 
 # Common Fields
 ## Specifying Inputs, Outputs, and Requirements
-See [Specifying Inputs, Outputs, and Requirements](./specifying-inputs-outputs-and-requirments).
+See [Specifying Inputs, Outputs, and Requirements](./Specifying-Inputs,-Outputs,-and-Requirements).
 
 ## Specifying Module Targets
 Quite a few modules, especially those that match a base KSP module, need to interact with another module on the same part in order to do their job. All these can be specified in the same fashion.
