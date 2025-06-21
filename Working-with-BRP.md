@@ -19,3 +19,4 @@ Of course, this isn't quite true. Tanks on the ship will fill up or empty out. H
 
 If we ignore things like nighttime then this actually works quite well. There are a few quick updates over first second where tanks are topped off or empties out. Then, if the ship is doing ISRU there are some more updates over the next few hours while everything fills up. After that, things usually hit a steady state where no more updates need to happen.
 
+But what if we want to model things that change over time? Solar panels are a good example here. Going into a planet's shadow means that they produce no power. Moving towards or away from the sun changes the amount of power they produce. In this case we'll have to make do with approximations.
