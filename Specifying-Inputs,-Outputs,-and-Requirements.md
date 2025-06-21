@@ -1,4 +1,4 @@
-Almost all background converter modules needs you to specify which resources the converter will consume, produce, and/or require. This page documents how specify that in the config files.
+Almost all background converter modules needs you to specify which resources the converter will consume, produce, and/or require. This page documents how to specify that in the config files.
 
 ### `INPUT_RESOURCE` and `OUTPUT_RESOURCE`
 These specify the inputs and outputs of the converter.
@@ -26,3 +26,4 @@ These specify requirements on when a converter is permitted to be active:
 
 Background requirements apply against the total amount of resources on the vessel, which differs from how KSP handles it.
 
+](https://github.com/Phantomical/BackgroundResourceProcessing/wiki/Specifying-Inputs,-Outputs,-and-Requirements)
