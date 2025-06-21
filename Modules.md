@@ -7,44 +7,7 @@ When you are adding support for BRP to a new mod (whether as part of the mod its
 See [Specifying Inputs, Outputs, and Requirements](./Specifying-Inputs,-Outputs,-and-Requirements).
 
 ## Specifying Module Targets
-Quite a few modules, especially those that match a base KSP module, need to interact with another module on the same part in order to do their job. All these can be specified in the same fashion.
-
-### Fields
-- `TargetModule` (required) - The name of the module that is being targeted.
-- `TargetIndex` (optional) - The index of the module within the list of modules whose name is `TargetModule`. Defaults to 0.
-
-The combination of `TargetModule` and `TargetIndex` is enough to uniquely specify a specific module on a part, even if there are multiple instances of that module. Actually getting the correct `TargetIndex` for a module is not difficult, but does require some obscure module manager features. Here's an example showing how to do it correctly
-
-```c
-@PART[*]:HAS[@MODULE[ModuleAsteroidDrill]]
-{
-    // Initialize our counter at 0
-    %brpModuleIndexCounter = 0
-
-    @MODULE[ModuleAsteroidDrill],*
-    {
-        %brpModuleIndex = #$../brpModuleIndexCounter$
- 
-        // It is not well documented but MM allows you to modify entries outside
-        // the current node. We take advantage of that to use it as a counter.
-        @../brpModuleIndexCounter += 1
-    }
-
-    // This creates a new module for each instance of the original module.
-    // We can then modify it to use the represent the background module.
-    +MODULE[ModuleAsteroidDrill],*
-    {
-        %TargetModule = #$name$
-        %TargetIndex = #$brpModuleIndex$
-
-        @name = ModuleBackgroundAsteroidDrill
-
-        // .. add more fields here, cleanup existing fields, etc.
-    }
-}
-```
-
-Note that if you use the same field names (`brpModuleIndexCounter` and `brpModuleIndex`) then background resource processing includes a MM patch that will clean them up during the `FINAL` pass.
+See [Specifying Module Targets](./Specifying-Module-Targets).
 
 # Modules
 ## ModuleBackgroundConverter
