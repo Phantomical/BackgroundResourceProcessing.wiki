@@ -23,8 +23,4 @@ These specify requirements on when a converter is permitted to be active:
 - `Constraint` - The specific constraint that is being applied. Options are:
   - `AT_LEAST` - This converter requires that there is _at least_ `Amount` of the resource for it to run.
   - `AT_MOST`  - This converter requires that there is _at most_ `Amount` of the resource for it to run.
-- `FlowMode` - Determines which inventories are used when calculating the constraint. This defaults to `ALL_VESSEL`, which means that the constraint is based on the total amount of available resources.
-
-Background requirements apply against the total amount of resources on the vessel, which differs from how KSP handles it.
-
-](https://github.com/Phantomical/BackgroundResourceProcessing/wiki/Specifying-Inputs,-Outputs,-and-Requirements)
+- `FlowMode` - Determines which inventories are used when calculating the constraint. Searching for inventories works exactly the same as `FlowMode` on a `INPUT_RESOURCE`. Defaults to `ALL_VESSEL`.
