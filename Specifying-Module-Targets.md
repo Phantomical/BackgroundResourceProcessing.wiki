@@ -17,8 +17,8 @@ You can read values from either the target module or the current config node. He
 - `%<field>` - Read a field off of the target module. Note that this uses reflection to read the value out of the C# module class, so you can only use fields that are actually present on the class itself. Also note that any non-string fields will be converted to their string representation.
 - `@<field>` - Read a field off the current config node. This will error if the config node has no such field.
 - `?<field>` - Optionally read a field off the current config node. This will evaluate to null if the config node has no such field.
-- `true` - The constant string "true". Useful for working with booleans.
-- `false` - The constant string "false". Useful for working with booleans.
+- `true` - The constant string "True". Useful for working with booleans.
+- `false` - The constant string "False". Useful for working with booleans.
 - `null` - A null value.
 
 Once you have values, you can compare them using `==` and `!=` to get a boolean value. Finally, you can then use `&&` or `||` to combine multiple comparisons. You can use parentheses (`(` and `)`) to nest conditions (e.g. `(@a == %a || @b == %b) && @c == %c)`).
