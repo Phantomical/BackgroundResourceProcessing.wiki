@@ -54,3 +54,6 @@ public class DecayingRTGBehaviour(double power, double halfLife, double startTim
     }
 }
 ```
+
+### Writing the Module
+TBD
