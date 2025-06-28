@@ -19,7 +19,7 @@ If you're trying to model something that consumes or produces at a known constan
 See [Specifying Inputs, Outputs, and Requirements](#specifying-inputs-outputs-and-requirements).
 
 ## ModuleBackgroundConditionalConverter
-This is similar to `ModuleBackgroundConverter` except that it will interact with another existing module to determine whether it should be enabled and (optionally) to update the "last updated" time of that module. If you're trying to add background behaviour to a background module that can be enabled or disabled then this is likely what you want.
+This is similar to `ModuleBackgroundConverter` except that it will interact with another existing module to determine whether it should be enabled and (optionally) to update the "last updated" time of that module. If you're trying to add background behaviour to a module that can be enabled or disabled then this is likely what you want.
 
 ### Fields 
 - See [Specifying Inputs, Outputs, and Requirements](#specifying-inputs-outputs-and-requirements).
