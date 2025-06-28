@@ -11,5 +11,5 @@
 - [ModuleBackgroundAsteroidDrill](./Modules#ModuleBackgroundAsteroidDrill-and-ModuleBackgroundCometDrill)
 - [ModuleBackgroundCometDrill](./Modules#ModuleBackgroundAsteroidDrill-and-ModuleBackgroundCometDrill)
 
-#### APIs
-- [Writing Custom Background Converters](./Writing-Custom-Background-Converters)
+#### Examples
+- [Implementing a decaying RTG](./Implementing-a-decaying-RTG)
