@@ -231,3 +231,18 @@ This is the converter for `ModuleCometDrill`. If you have custom modules that in
 
 ### Inventories
 This module connects to a background inventory on the asteroid it is drilling. The background inventory must contain the resource specified in `MassResourceName` or else no drilling will happen in the background. By default, a `BackgroundSpaceObjectMass` inventory is automatically added which will contain the `BRPSpaceObjectMass` resource.
+
+## `BackgroundScienceConverter`
+This is the converter for `ModuleScienceConverter`. If you have a custom science lab module then this is likely the converter you want.
+
+Note that this module currently works by computing the amount of time that has passed for the lab and using that to update its `lastUpdate` field when the vessel is loaded.
+
+### Fields
+- Everything available on [`BackgroundResourceConverter`](#BackgroundResourceConverter)
+- `TimePassedResourceName` - The resource used to track the amount of time that has passed for this lab. Defaults to `BRPScienceLabTime`
+
+### Inventories
+- This module expects a `BackgroundScienceInventory` using same resource to be present on the same module.
+
+## `BackgroundSolarPanel`
+This is the converter for `ModuleDeployableSolarPanel`. Currently, it just uses the current flow rate of the panel.
