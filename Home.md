@@ -1,3 +1,10 @@
-BackgroundResourceProcessing is a mod which replaces how resources are processed in the background. Stock KSP has converters try to do one giant chunk of work when a ship is loaded. This quickly falls apart once you have multiple converters or your ship does not have giant buffers. BackgroundResourceProcessing makes resource processing work in the background regardless of how complex your resource processing chain is or how big the tanks on your ship are.
+BackgroundResourceProcessing is a mod which replaces how KSP simulates resources on unloaded vessels. Its goals are for background resource simulation to:
+- Work in the background even for complex ISRU chains.
+- Work in the background regardless of how quickly you timewarp.
+- Work without a significant overhead.
 
-It adds no new parts, and should be compatible with existing saves.
+Basically, it should look as if ships keep running when you look away.
+
+This mod adds no new parts. All you need to do is install it and it will start working.
+
+The rest of this wiki is for mod authors or people trying to add background processing to existing mods using BackgroundResourceProcessing.
