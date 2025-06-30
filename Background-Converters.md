@@ -185,18 +185,6 @@ BACKGROUND_CONVERTER
 }
 ```
 
-## `ModuleAdapter`
-BRP provides an `IBackgroundConverter` interface that part modules can implement. If you do so on your own part module then you can use this converter module to forward to the interface methods.
-
-### Examples
-```c
-BACKGROUND_CONVERTER
-{
-    name = MyModule
-    adapter = ModuleAdapter
-}
-```
-
 ## `BackgroundResourceConverter`
 This is the converter for `ModuleResourceConverter`. If you have a module that is a subclass of `ModuleResourceConverter` then this class is a good place to start. Note that you can use it with anything that inherits from `BaseConverter`.
 
@@ -255,3 +243,18 @@ This module expects a `BackgroundScienceInventory` using same resource to be pre
 
 ## `BackgroundSolarPanel`
 This is the converter for `ModuleDeployableSolarPanel`. Currently, it just uses the current flow rate of the panel.
+
+## `ModuleAdapter`
+BRP provides an `IBackgroundConverter` interface that part modules can implement. If you do so on your own part module then you can use this converter module to forward to the interface methods on the part module.
+
+### Fields
+This module has no fields available.
+
+### Examples
+```c
+BACKGROUND_CONVERTER
+{
+    name = MyModule
+    adapter = ModuleAdapter
+}
+```
