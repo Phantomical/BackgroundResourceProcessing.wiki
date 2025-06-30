@@ -20,6 +20,7 @@
 - [BackgroundEmptyInventory](./Background-Inventories#BackgroundEmptyInventory)
 - [BackgroundScienceInventory](./Background-Inventories#BackgroundScienceInventory)
 - [BackgroundSpaceObjectMass](./Background-Inventories#BackgroundSpaceObjectMass)
+- [ModuleAdapter](./Background-Inventories#ModuleAdapter)
 
 #### Examples
 - [Implementing a decaying RTG](./Implementing-a-decaying-RTG)
