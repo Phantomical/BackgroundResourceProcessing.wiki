@@ -235,14 +235,11 @@ This module connects to a background inventory on the asteroid it is drilling. T
 ## `BackgroundScienceConverter`
 This is the converter for `ModuleScienceConverter`. If you have a custom science lab module then this is likely the converter you want.
 
-Note that this module currently works by computing the amount of time that has passed for the lab and using that to update its `lastUpdate` field when the vessel is loaded.
-
 ### Fields
-- Everything available on [`BackgroundResourceConverter`](#BackgroundResourceConverter)
 - `TimePassedResourceName` - The resource used to track the amount of time that has passed for this lab. Defaults to `BRPScienceLabTime`
 
 ### Inventories
-- This module expects a `BackgroundScienceInventory` using same resource to be present on the same module.
+This module expects a `BackgroundScienceInventory` using same resource to be present on the same module.
 
 ## `BackgroundSolarPanel`
 This is the converter for `ModuleDeployableSolarPanel`. Currently, it just uses the current flow rate of the panel.
