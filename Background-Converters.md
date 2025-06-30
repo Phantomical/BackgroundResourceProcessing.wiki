@@ -193,7 +193,7 @@ This is the converter for `ModuleResourceConverter`. If you have a module that i
 ### Fields
 - `MULTIPLIER` - See [`MULTIPLIER`].
 - `UsePreparedRecipe` - Use the recipe returned by calling `PrepareRecipe(1.0)` on the converter module. If the converter module you're targeting doesn't use the `Inputs`, `Outputs`, or `Required` fields then you can use this method to use whatever it says its recipe is. The caveat here is that if the module has a long warm-up time before it reaches steady state then the background converter may end up stuck at a low initial rate. Defaults to `false`.
-- `UseEfficiencyBonus` - Whether to multiply the recipe rates by the calculated optimal efficiency bonus. Defaults to `!UsePreparedRecipe`.
+- `UseEfficiencyBonus` - A [conditional expression][condexpr] determining whether to multiply the recipe rates by the calculated optimal efficiency bonus. Defaults to `?UsePreparedRecipe && !%_preCalculateEfficiency` (basically, true unless the converter explicitly doesn't use it and we're using its prepared recipe).
 
 ### Examples
 Extraplanetary Launchpad's `ELConverter` has it's own custom recipe framework so we need to use `UsePreparedRecipe` here.
