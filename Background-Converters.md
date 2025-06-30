@@ -184,3 +184,50 @@ BACKGROUND_CONVERTER
     }
 }
 ```
+
+## `BackgroundResourceConverter`
+This is the converter for `ModuleResourceConverter`. If you have a module that is a subclass of `ModuleResourceConverter` then this class is a good place to start. Note that you can use it with anything that inherits from `BaseConverter`.
+
+### Fields
+- `MULTIPLIER` - See [`MULTIPLIER`].
+- `UsePreparedRecipe` - Use the recipe returned by calling `PrepareRecipe(1.0)` on the converter module. If the converter module you're targeting doesn't use the `Inputs`, `Outputs`, or `Required` fields then you can use this method to use whatever it says its recipe is. The caveat here is that if the module has a long warm-up time before it reaches steady state then the background converter may end up stuck at a low initial rate. Defaults to `false`.
+- `UseEfficiencyBonus` - Whether to multiply the recipe rates by the calculated optimal efficiency bonus. Defaults to `!UsePreparedRecipe`.
+
+### Examples
+Extraplanetary Launchpad's `ELConverter` has it's own custom recipe framework so we need to use `UsePreparedRecipe` here.
+```c
+BACKGROUND_CONVERTER
+{
+    name = ELConverter
+    adapter = BackgroundResourceConverter
+
+    UsePreparedRecipe = true
+    UseEfficiencyBonus = false
+}
+```
+
+## `BackgroundResourceHarvester`
+This is the converter for `ModuleResourceHarvester`. If you have custom modules that inherit from `ModuleResourceHarvester` then this is likely the converter you want.
+
+### Fields
+- See [`BackgroundResourceConverter`](#BackgroundResourceConverter)
+
+## `BackgroundAsteroidDrill`
+This is the converter for `ModuleAsteroidDrill`. If you have custom modules that inherit from `ModuleAsteroidDrill` then this is likely the converter you want.
+
+### Fields 
+- Everything available on [`BackgroundResourceConverter`](#BackgroundResourceConverter)
+- `MassResourceName` - The resource to use to represent the mass of the asteroid that is being drilled. Defaults to `BRPSpaceObjectMass`.
+
+### Inventories
+This module connects to a background inventory on the asteroid it is drilling. The background inventory must contain the resource specified in `MassResourceName` or else no drilling will happen in the background. By default, a `BackgroundSpaceObjectMass` inventory is automatically added which will contain the `BRPSpaceObjectMass` resource.
+
+## `BackgroundCometDrill`
+This is the converter for `ModuleCometDrill`. If you have custom modules that inherit from `ModuleCometDrill` then this is likely the converter you want.
+
+### Fields 
+- Everything available on [`BackgroundResourceConverter`](#BackgroundResourceConverter)
+- `MassResourceName` - The resource to use to represent the mass of the asteroid that is being drilled. Defaults to `BRPSpaceObjectMass`.
+
+### Inventories
+This module connects to a background inventory on the asteroid it is drilling. The background inventory must contain the resource specified in `MassResourceName` or else no drilling will happen in the background. By default, a `BackgroundSpaceObjectMass` inventory is automatically added which will contain the `BRPSpaceObjectMass` resource.
