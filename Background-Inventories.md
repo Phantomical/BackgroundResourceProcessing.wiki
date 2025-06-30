@@ -36,3 +36,18 @@ An inventory representing the amount of mass in an asteroid or comet that is ava
 
 ### Fields
 - `ResourceName` - The resource to use to represent the mass of the asteroid. Defaults to `BRPSpaceObjectMass`.
+
+## `ModuleAdapter`
+BRP provides an `IBackgroundInventory` interface that you can implement on your part modules. If you do, then you can use this background inventory to defer to the `IBackgroundInventory` interface methods that you implemented.
+
+### Fields
+This inventory has no fields to configure.
+
+### Example
+```c
+BACKGROUND_INVENTORY
+{
+    name = MyModule
+    adapter = ModuleAdapter
+}
+```
