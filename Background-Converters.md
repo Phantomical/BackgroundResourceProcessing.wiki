@@ -1,4 +1,4 @@
-Background converters are how BRP determines the behaviour of a part module when it is unloaded. They are responsible for translating the behaviour of part module into something that can be simulated and also, if necessary, updating state within the part module on completion.
+Background converters are how BRP determines the behaviour of a part module when it is unloaded. They are responsible for translating the behaviour of part module into something that can be simulated and also, if necessary, updating state within the part module when the vessel is loaded back in.
 
 You can declare which background converter is used for a specific part module by declaring a `BACKGROUND_CONVERTER` module:
 ```c
