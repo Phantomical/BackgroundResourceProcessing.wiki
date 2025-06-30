@@ -185,6 +185,18 @@ BACKGROUND_CONVERTER
 }
 ```
 
+## `ModuleAdapter`
+BRP provides an `IBackgroundConverter` interface that part modules can implement. If you do so on your own part module then you can use this converter module to forward to the interface methods.
+
+### Examples
+```c
+BACKGROUND_CONVERTER
+{
+    name = MyModule
+    adapter = ModuleAdapter
+}
+```
+
 ## `BackgroundResourceConverter`
 This is the converter for `ModuleResourceConverter`. If you have a module that is a subclass of `ModuleResourceConverter` then this class is a good place to start. Note that you can use it with anything that inherits from `BaseConverter`.
 
