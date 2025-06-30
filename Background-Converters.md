@@ -21,6 +21,7 @@ BACKGROUND_CONVERTER
 <!-- List any common links up here -->
 [ioreqs]: ./Specifying-Inputs,-Outputs,-and-Requirements
 [condexpr]: ./Conditional-Expressions
+[`MULTIPLIER`]: #multiplier-blocks
 
 # Common Config Fields
 There are a number of cases where multiple background converters have similar functionality. In that case, they will also share similar configuration. Those common configuration parts are documented here.
@@ -57,7 +58,7 @@ This converter allows you to globally specify what inputs, outputs, and requirem
 
 ### Fields
 - `INPUT_RESOURCE`, `OUTPUT_RESOURCE`, and `REQUIRED_RESOURCE` - See [Specifying Inputs, Outputs, and Requirements][ioreqs].
-- `MULTIPLIER` - See [`MULTIPLIER`](#MULTIPLIER).
+- `MULTIPLIER` - See [`MULTIPLIER`].
 - `ActiveCondition` - A [conditional expression][condexpr] that controls whether the converter is active. If it evaluates to `false`, then nothing will be done by this converter in the background. If not specified then it defaults to `true`.
 - `ConvertByMass` - The resource rates are specified in terms of tons and will be converted to KSP units.
 
@@ -79,5 +80,49 @@ BACKGROUND_CONVERTER
         ResourceName = ElectricCharge
         Ratio = 1.0
     }
+}
+```
+## `BackgroundGenericConverter`
+This converter works by reading the input and output rates out of the target module. It is flexible in how it does so, but by default it will read them out of the `ModuleResourceHandler` attached on the `PartModule`. Alternatively, you can provide the names of fields or properties that it will attempt to read a list out of.
+
+The goal of this converter is for it to be the first one you try using when adding support for a new module.
+
+### Fields
+- `MULTIPLIER` - See [`MULTIPLIER`].
+- `ActiveCondition` - A [conditional expression][condexpr] that controls whether the converter is active. If it evaluates to `false`, then nothing will be done by this converter in the background. If not specified then it defaults to `true`.
+- `LastUpdateField` - The name of a field on the target module to update with the value of `Planetarium.GetUniversalTime()` when the ship is loaded back in. This is useful for suppressing existing catch-up code in favour of BRP.
+- `InputsField` - A field or property on the target module from which to read a list of inputs. The target field can have any type that implements `IEnumerable<ResourceRatio>` or `IEnumerable<ModuleResource>`. If not specified then inputs will be read from the `ModuleResourceHandler` on the `PartModule`.
+- `OutputsField` - A field or property on the target module from which to read a list of outputs. The target field can have any type that implements `IEnumerable<ResourceRatio>` or `IEnumerable<ModuleResource>`. If not specified then inputs will be read from the `ModuleResourceHandler` on the `PartModule`.
+- `RequirementsField` - A field on the target module from which to read a list of resource constraints from. The target field can have any type that implements `IEnumerable<ResourceRatio>`, `IEnumerable<ModuleResource>`, or `IEnumerable<ResourceConstraint>`. If not specified then no constraints will be applied.
+
+### Examples
+`ModuleCommand` is a good fit for this:
+```c
+BACKGROUND_CONVERTER
+{
+    name = ModuleCommand
+    adapter = BackgroundGenericConverter
+
+    MULTIPLIER
+    {
+        Condition = %hibernateOnWarp || %hibernation
+        Field = hibernationMultiplier
+    }
+}
+```
+
+An example where it is necessary to read the inputs and outputs from fields is [`ModuleSystemHeatFissionReactor`](https://github.com/post-kerbin-mining-corporation/SystemHeat/blob/master/SystemHeat/SystemHeat/Modules/ModuleSystemHeatFissionReactor.cs):
+```c
+BACKGROUND_CONVERTER
+{
+    name = ModuleSystemHeatFissionReactor
+    adapter = ModuleGenericConverter
+
+    ActiveCondition = %Enabled
+
+    InputsField = inputs
+    OutputsField = outputs
+
+    LastUpdateField = LastUpdateTime
 }
 ```
