@@ -1,6 +1,6 @@
 ## For Modders
 - [Specifying Inputs, Outputs, and Requirements](./Specifying-Inputs,-Outputs,-and-Requirements)
-- [Specifying Module Targets](./Specifying-Module-Targets)
+- [Conditional Expressions](./Conditional-Expressions)
 
 #### [Modules](./Modules)
 - [ModuleBackgroundConverter](./Modules#ModuleBackgroundConverter)
