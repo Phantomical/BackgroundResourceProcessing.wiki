@@ -14,6 +14,7 @@
 - [BackgroundCometDrill](./Background-Converters#BackgroundCometDrill)
 - [BackgroundScienceConverter](./Background-Converters#BackgroundScienceConverter)
 - [BackgroundSolarPanel](./Background-Converters#BackgroundSolarPanel)
+- [ModuleAdapter](./Background-Converters#ModuleAdapter)
 
 ### [Background Inventories](./Background-Inventories)
 - [BackgroundEmptyInventory](./Background-Inventories#BackgroundEmptyInventory)
