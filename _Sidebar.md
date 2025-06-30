@@ -15,5 +15,10 @@
 - [BackgroundScienceConverter](./Background-Converters#BackgroundScienceConverter)
 - [BackgroundSolarPanel](./Background-Converters#BackgroundSolarPanel)
 
+### [Background Inventories](./Background-Inventories)
+- [BackgroundEmptyInventory](./Background-Inventories#BackgroundEmptyInventory)
+- [BackgroundScienceInventory](./Background-Inventories#BackgroundScienceInventory)
+- [BackgroundSpaceObjectMass](./Background-Inventories#BackgroundSpaceObjectMass)
+
 #### Examples
 - [Implementing a decaying RTG](./Implementing-a-decaying-RTG)
