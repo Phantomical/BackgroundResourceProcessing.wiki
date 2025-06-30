@@ -61,6 +61,8 @@ This converter allows you to globally specify what inputs, outputs, and requirem
 - `MULTIPLIER` - See [`MULTIPLIER`].
 - `ActiveCondition` - A [conditional expression][condexpr] that controls whether the converter is active. If it evaluates to `false`, then nothing will be done by this converter in the background. If not specified then it defaults to `true`.
 - `ConvertByMass` - The resource rates are specified in terms of tons and will be converted to KSP units.
+- `PushToLocalBackgroundInventory` - If true, this converter will allow output resources to be pushed to a `BackgroundInventory` on the same `PartModule`.
+- `PullFromLocalBackgroundInventory` - If true, this converter will allow input resources to be pulled from a `BackgroundInventory` on the same `PartModule`.
 
 ### Examples
 We can model the `FissionGenerator` module from Near Future Electrical. Note that we are only using `OUTPUT_RESOURCE` here to specify that it outputs ElectricCharge, the actual power generation is done by reading the `PowerGeneration` field on the target module.
