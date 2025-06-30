@@ -1,4 +1,6 @@
 ## For Modders
+
+### Common Config Options
 - [Specifying Inputs, Outputs, and Requirements](./Specifying-Inputs,-Outputs,-and-Requirements)
 - [Conditional Expressions](./Conditional-Expressions)
 
