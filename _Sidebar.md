@@ -1,4 +1,5 @@
 ## For Modders
+- [Adding Background Behaviour for a PartModule](./Adding-Background-Behaviour-For-a-PartModule)
 
 ### Common Config Options
 - [Specifying Inputs, Outputs, and Requirements](./Specifying-Inputs,-Outputs,-and-Requirements)
