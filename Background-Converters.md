@@ -126,3 +126,61 @@ BACKGROUND_CONVERTER
     LastUpdateField = LastUpdateTime
 }
 ```
+
+## `BackgroundMultiConverter`
+This module does nothing on its own. Instead, it allows you to combine multiple background converters together and choose at runtime which one you want to use. If you're trying to model a more complicated converter or have a special case on an existing one then this is a useful middle ground before you resort to writing code.
+
+### Fields
+This converter has no fields of its own. Instead, you define additional `BACKGROUND_CONVERTER` blocks that contain nested converters. Those nested blocks have two differences from how you would normally write them:
+- You do not include the `name` field.
+- You can now add a `condition` field containing a [conditional expression][condexpr] that determines when this sub-converter should be active.
+
+Sub-converters are evaluated in the order they are declared. The first block to have its `condition` evaluate to `true` is the one that will be selected.
+
+### Examples
+We want to model converters using `BackgroundResourceConverter`, unless the converter name is `LF+Ox`, in which case we use a custom recipe.
+```c
+BACKGROUND_CONVERTER
+{
+    name = ModuleResourceConverter
+    adapter = BackgroundMultiConverter
+
+    BACKGROUND_CONVERTER
+    {
+        // You can't write strings directly in conditional expressions
+        // so you need to put them as a field on the config node
+        LFOx = LF+Ox
+
+        condition = %ConverterName == @LFOx
+        adapter = BackgroundConstantConverter
+
+        MULTIPLIER
+        {
+            Field = EfficiencyBonus
+        }
+
+        INPUT_RESOURCE
+        {
+            ResourceName = Ore
+            Ratio = 1.0
+        }
+
+        OUTPUT_RESOURCE
+        {
+            ResourceName = LiquidFuel
+            Ratio = 1.0
+        }
+        OUTPUT_RESOURCE
+        {
+            ResourceName = Oxidizer
+            Ratio = 1.0
+        }
+    }
+
+    BACKGROUND_CONVERTER
+    {
+        adapter = BackgroundResourceConverter
+        UseReturnedRecipe = true
+    }
+}
+```
