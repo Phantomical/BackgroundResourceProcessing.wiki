@@ -1,0 +1,83 @@
+Background converters are how BRP determines the behaviour of a part module when it is unloaded. They are responsible for translating the behaviour of part module into something that can be simulated and also, if necessary, updating state within the part module on completion.
+
+You can declare which background converter is used for a specific part module by declaring a `BACKGROUND_CONVERTER` module:
+```c
+BACKGROUND_CONVERTER
+{
+    // The type of the part module that this background converter
+    // is responsible for.
+    //
+    // There should only be one BACKGROUND_CONVERTER block for
+    // any given module type.
+    name = MyTargetModule
+
+    // The background converter module itself
+    adapter = BackgroundGenericConverter
+
+    // Add config fields for the adapter here
+}
+```
+
+<!-- List any common links up here -->
+[ioreqs]: ./Specifying-Inputs,-Outputs,-and-Requirements
+[condexpr]: ./Conditional-Expressions
+
+# Common Config Fields
+There are a number of cases where multiple background converters have similar functionality. In that case, they will also share similar configuration. Those common configuration parts are documented here.
+
+## `MULTIPLIER` blocks
+`MULTIPLIER` blocks allow you to specify a factor by which the recipe rates will be multiplied. They can be specified multiple times to combine together several different factors, possibly under different conditions.
+
+### Fields
+- `Condition` - A [conditional expression][condexpr] that determines whether this multiplier block is active. Defaults to `true`.
+- `Field` - The name of a field or property on the target that will be read to get a multiplication factor.
+- `Value` - A constant multiplier value to apply.
+
+Each field is optional. If none are specified then the block is effectively a no-op.
+
+### Examples
+Multiply all resource rates by 0.01 if the `hibernation` field is set to true:
+```c
+MULTIPLIER
+{
+    Condition = %hibernation
+    Value = 0.01
+}
+```
+
+Multiply the resource rates by the `PowerConsumption` field on the target module:
+MULTIPLIER
+{
+    Field = PowerConsumption
+}
+
+# Background Converters
+## `BackgroundConstantConverter`
+This converter allows you to globally specify what inputs, outputs, and requirements there are for the target module. This makes it pretty restrictive in terms of what you can actually use it for, since you need the target module to always interact with the same resources. You may, however, find it useful as sub-converter within a `ModuleMultiConverter`.
+
+### Fields
+- `INPUT_RESOURCE`, `OUTPUT_RESOURCE`, and `REQUIRED_RESOURCE` - See [Specifying Inputs, Outputs, and Requirements][ioreqs].
+- `MULTIPLIER` - See [`MULTIPLIER`](#MULTIPLIER).
+- `ActiveCondition` - A [conditional expression][condexpr] that controls whether the converter is active. If it evaluates to `false`, then nothing will be done by this converter in the background. If not specified then it defaults to `true`.
+- `ConvertByMass` - The resource rates are specified in terms of tons and will be converted to KSP units.
+
+### Examples
+We can model the `FissionGenerator` module from Near Future Electrical. Note that we are only using `OUTPUT_RESOURCE` here to specify that it outputs ElectricCharge, the actual power generation is done by reading the `PowerGeneration` field on the target module.
+```c
+BACKGROUND_CONVERTER
+{
+    name = FissionGenerator
+    adapter = BackgroundConstantConverter
+
+    MULTIPLIER
+    {
+        Field = PowerGeneration
+    }
+
+    OUTPUT_RESOURCE
+    {
+        ResourceName = ElectricCharge
+        Ratio = 1.0
+    }
+}
+```
