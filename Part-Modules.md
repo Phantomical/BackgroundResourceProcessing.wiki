@@ -4,7 +4,7 @@ BRP provides some modules to address that use case.
 
 # Part Modules
 ## `ModuleBackgroundConstantConverter`
-This module converts resources as a constant rate according to the inputs, outputs, and requirements as configured.
+This module converts resources as a constant rate in the background according to the inputs, outputs, and requirements as configured. Note that it only does anything when the ship is unloaded, not when it is active.
 
 [specioreq]: ./Specifying-Inputs,-Outputs,-and-Requirements
 
