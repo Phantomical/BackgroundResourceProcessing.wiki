@@ -7,13 +7,13 @@ $$P = P_0 e^{-t/h}$$
 
 where $P_0$ is the initial power, and $h$ is the half-life of the RTG.
 
-We are going to approximate the power emitted by the RTG as a bunch of constant-rate sections. This will look like a step function. We want these to be accurate to within some error, which we'll call $\alpha$. We can plug this in to get the amount of power we can approximate things by. We just need to solve
+We are going to approximate the power emitted by the RTG as a bunch of constant-rate sections. This will look like a step function. We want these to be accurate to within some error, which we'll call $\epsilon$. We can plug this in to get the amount of power we can approximate things by. We just need to solve
 
-$$P_0 (1-\alpha) = P_0 2^{-t/h}$$
+$$P_0 (1-\epsilon) = P_0 2^{-t/h}$$
 
 which gives us that
 
-$$t = -h \ln_2 (1 - \alpha)$$
+$$t = -h \ln_2 (1 - \epsilon)$$
 
 Here's what our stepwise approximation looks like for $h = 2$ and $\alpha = 0.1$
 
@@ -26,34 +26,75 @@ We can now use this to define a custom module and `ConverterBehaviour` that mode
 `ConverterBehaviour`s are what BRP uses to model the ship when it is not active. If we want custom behaviour then we will need to write one. Luckily, it is not too difficult. Here is what ours looks like
 
 ```cs
-public class DecayingRTGBehaviour(double power, double halfLife, double startTime, double maxError) : ConverterBehaviour
+public class DecayingRTGBehaviour(double power, double halfLife, double startUT, double maxError) : ConverterBehaviour
 {
-    private static double Ln2 = Math.Log(2);
+    private static readonly double Ln2 = Math.Log(2);
 
+    [KSPField(isPersistent = true)]
     public double Power = power;
+    [KSPField(isPersistent = true)]
     public double HalfLife = halfLife;
+    [KSPField(isPersistent = true)]
     public double MaxError = maxError;
-    public double StartTime = startTime;
+    [KSPField(isPersistent = true)]
+    public double StartUT = startUT;
 
     public override ConverterResources GetResources(VesselState state)
     {
+        double changeTime = -HalfLife * Math.Log(1.0 - MaxError) / Ln2;
+
         ConverterResources resources = new();
-        resources.Outputs.Add(new ResourceRatio() {
-            ResourceName = "ElectricCharge",
-            Ratio = Power * Math.Log((state.CurrentTime - state.StartTime) / HalfLife * Ln2),
-        });
+        resources.NextChangepoint = state.CurrentTime + changeTime;
+        resources.Outputs = [
+            new ResourceRatio() {
+                ResourceName = "ElectricCharge",
+                Ratio = Power * Math.Log((state.CurrentTime - StartUT) / HalfLife * Ln2),
+            }
+        ];
         return resources;
-    }
-
-    public override double GetNextChangepoint(VesselState state)
-    {
-        if (MaxError >= 1.0)
-            return double.PositiveInfinity;
-
-        return -HalfLife * Math.Log((1 - MaxError) * Ln2);
     }
 }
 ```
 
-### Writing the Module
-TBD
+Some things to note here:
+- We've annotated every field with `[KSPField(isPersistent = true)]` so that it gets saved. You can also override `OnLoad` and `OnSave` if you want to.
+- We're setting the `NextChangepoint` field on the returned `ConverterResources`.
+
+### Writing the Adapter
+For this next part I'm going to assume that the RTG part module looks something like this
+```cs
+public class ModuleDecayingRTG : PartModule
+{
+    public double BasePower;
+    public double HalfLife;
+    public double LaunchUT;
+
+    // ...
+}
+```
+
+With that out of the way, defining our adapter here becomes pretty simple. We basically just need to forward the relevant fields to the behaviour and that's it.
+```cs
+public class BackgroundDecayingRTG : BackgroundConverter<ModuleDecayingRTG>
+{
+    [KSPField]
+    public double MaxError = 0.1;
+
+    public override ModuleBehaviour GetBehaviour(ModuleDecayingRTG module)
+    {
+        return new ModuleBehaviour(new DecayingRTGBehaviour(module.Power, module.HalfLife, module.LaunchUT, MaxError));
+    }
+}
+```
+
+The only thing of note here is that we use `BackgroundConverter<ModuleDecayingRTG>` instead of `BackgroundConverter`. It takes care of properly downcasting the part module to the type we actually want so that we don't have to.
+
+## Wiring it up
+All we need to do now to hook this up is declare the appropriate `BACKGROUND_CONVERTER` config node:
+```c
+BACKGROUND_CONVERTER
+{
+    name = ModuleDecayingRTG
+    adapter = BackgroundDecayingRTG
+}
+```
