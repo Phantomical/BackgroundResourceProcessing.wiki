@@ -49,6 +49,8 @@ public class DecayingRTGBehaviour(double power, double halfLife, double startUT,
             new ResourceRatio() {
                 ResourceName = "ElectricCharge",
                 Ratio = Power * Math.Log((state.CurrentTime - StartUT) / HalfLife * Ln2),
+                DumpExcess = false,
+                FlowMode = ResourceFlowMode.NULL
             }
         ];
         return resources;
