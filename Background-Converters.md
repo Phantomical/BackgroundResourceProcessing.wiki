@@ -1,6 +1,6 @@
 Background converters are how BRP determines the behaviour of a part module when it is unloaded. They are responsible for translating the behaviour of part module into something that can be simulated and also, if necessary, updating state within the part module when the vessel is loaded back in.
 
-You can declare which background converter is used for a specific part module by declaring a `BACKGROUND_CONVERTER` module:
+You can declare which background converter is used for a specific part module by declaring a `BACKGROUND_CONVERTER` node:
 ```c
 BACKGROUND_CONVERTER
 {
@@ -84,6 +84,7 @@ BACKGROUND_CONVERTER
     }
 }
 ```
+
 ## `BackgroundGenericConverter`
 This converter works by reading the input and output rates out of the target module. It is flexible in how it does so, but by default it will read them out of the `ModuleResourceHandler` attached on the `PartModule`. Alternatively, you can provide the names of fields or properties that it will attempt to read a list out of.
 
@@ -93,9 +94,17 @@ The goal of this converter is for it to be the first one you try using when addi
 - `MULTIPLIER` - See [`MULTIPLIER`].
 - `ActiveCondition` - A [conditional expression][condexpr] that controls whether the converter is active. If it evaluates to `false`, then nothing will be done by this converter in the background. If not specified then it defaults to `true`.
 - `LastUpdateField` - The name of a field on the target module to update with the value of `Planetarium.GetUniversalTime()` when the ship is loaded back in. This is useful for suppressing existing catch-up code in favour of BRP.
-- `InputsField` - A field or property on the target module from which to read a list of inputs. The target field can have any type that implements `IEnumerable<ResourceRatio>` or `IEnumerable<ModuleResource>`. If not specified then inputs will be read from the `ModuleResourceHandler` on the `PartModule`.
-- `OutputsField` - A field or property on the target module from which to read a list of outputs. The target field can have any type that implements `IEnumerable<ResourceRatio>` or `IEnumerable<ModuleResource>`. If not specified then inputs will be read from the `ModuleResourceHandler` on the `PartModule`.
+- `InputsField` - A field or property on the target module from which to read a list of inputs. If not specified then inputs will be read from the `ModuleResourceHandler` on the `PartModule`.
+- `OutputsField` - A field or property on the target module from which to read a list of outputs. If not specified then inputs will be read from the `ModuleResourceHandler` on the `PartModule`.
 - `RequirementsField` - A field on the target module from which to read a list of resource constraints from. The target field can have any type that implements `IEnumerable<ResourceRatio>`, `IEnumerable<ModuleResource>`, or `IEnumerable<ResourceConstraint>`. If not specified then no constraints will be applied.
+- `OverrideFlowMode` - A `ResourceFlowMode` that will override the flow modes on all inputs and outputs. This is useful if `InputsField` or `OutputsField` refers to a string.
+
+`InputsField` and `OutputsField` are flexible in what types the target field can have. Any of the following will work:
+- Any type that implements `IEnumerable<ResourceRatio>`
+- Any type that implements `IEnumerable<ModuleResource>`
+- A `ResourceRatio`
+- A `ModuleResource`
+- A `string` containing the resource name. This will result in a single input/output with a rate of 1 and a `NULL` flow mode.
 
 ### Examples
 `ModuleCommand` is a good fit for this:
@@ -192,19 +201,18 @@ This is the converter for `ModuleResourceConverter`. If you have a module that i
 
 ### Fields
 - `MULTIPLIER` - See [`MULTIPLIER`].
-- `UsePreparedRecipe` - Use the recipe returned by calling `PrepareRecipe(1.0)` on the converter module. If the converter module you're targeting doesn't use the `Inputs`, `Outputs`, or `Required` fields then you can use this method to use whatever it says its recipe is. The caveat here is that if the module has a long warm-up time before it reaches steady state then the background converter may end up stuck at a low initial rate. Defaults to `false`.
-- `UseEfficiencyBonus` - A [conditional expression][condexpr] determining whether to multiply the recipe rates by the calculated optimal efficiency bonus. Defaults to `?UsePreparedRecipe && !%_preCalculateEfficiency` (basically, true unless the converter explicitly doesn't use it and we're using its prepared recipe).
+- `ActiveCondition` - A [conditional expression][condexpr] that specifies when this converter should be considered active. If not specified then a sane default for the specific converter module will be used.
+- `UsePreparedRecipe` - A [conditional expression][condexpr] that specifies whether the recipe returned by `PrepareRecipe` should be used. If `false` then the recipe will be extracted from the `Inputs`, `Outputs`, and `Required` fields. Defaults to `true`.
+- `UseCurrentEfficiency` - A [conditional expression][condexpr] that specifies whether the current efficiency of the converter should be used or whether we should instead compute the optimal efficiency and use that. Defaults to `false`.
+- `OverrideEfficiency` - An override for the computed efficiency bonus. Useful if you want to compute a custom efficiency bonus using `MULTIPLIER` blocks.
 
 ### Examples
-Extraplanetary Launchpad's `ELConverter` has it's own custom recipe framework so we need to use `UsePreparedRecipe` here.
+Extraplanetary Launchpad's `ELConverter` has it's own custom recipe framework but using `PrepareRecipe` works on that by default.
 ```c
 BACKGROUND_CONVERTER
 {
     name = ELConverter
     adapter = BackgroundResourceConverter
-
-    UsePreparedRecipe = true
-    UseEfficiencyBonus = false
 }
 ```
 
@@ -238,13 +246,18 @@ This module connects to a background inventory on the asteroid it is drilling. T
 This is the converter for `ModuleScienceConverter`. If you have a custom science lab module then this is likely the converter you want.
 
 ### Fields
-- `TimePassedResourceName` - The resource used to track the amount of time that has passed for this lab. Defaults to `BRPScienceLabTime`
+- `DataResourceName` - The resource to use to represent data in the lab. Defaults to `BRPScienceLabData`.
+- `ScienceResourceName` - The resource to use to represent science in the lab. Defaults to `BRPScience`.
+- `MaxError` - The maximum allowed error that is permitted when determining when the data rate needs to be recomputed. Defaults to `0.1`.
 
 ### Inventories
-This module expects a `BackgroundScienceInventory` using same resource to be present on the same module.
+This module expects a `BackgroundScienceInventory` using same resource configuration to be present on the same module.
 
 ## `BackgroundSolarPanel`
-This is the converter for `ModuleDeployableSolarPanel`. Currently, it just uses the current flow rate of the panel.
+A converter that models a `ModuleDeployableSolarPanel`.
+
+### Fields
+- `MaxError` - The maximum error that is permitted when determining when the power emitted by the panel needs to be recomputed. Defaults to `0.1`.
 
 ## `ModuleAdapter`
 BRP provides an `IBackgroundConverter` interface that part modules can implement. If you do so on your own part module then you can use this converter module to forward to the interface methods on the part module.
