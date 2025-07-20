@@ -15,7 +15,7 @@ which gives us that
 
 $$t = -h \ln_2 (1 - \epsilon)$$
 
-Here's what our stepwise approximation looks like for $h = 2$ and $\alpha = 0.1$
+Here's what our stepwise approximation looks like for $h = 2$ and $\epsilon = 0.1$
 
 ![image](https://github.com/user-attachments/assets/9d5aec30-9b19-441b-901c-abd31a7440ac)
 
@@ -84,7 +84,7 @@ public class BackgroundDecayingRTG : BackgroundConverter<ModuleDecayingRTG>
 
     public override ModuleBehaviour GetBehaviour(ModuleDecayingRTG module)
     {
-        return new ModuleBehaviour(new DecayingRTGBehaviour(module.Power, module.HalfLife, module.LaunchUT, MaxError));
+        return new ModuleBehaviour(new DecayingRTGBehaviour(module.BasePower, module.HalfLife, module.LaunchUT, MaxError));
     }
 }
 ```
