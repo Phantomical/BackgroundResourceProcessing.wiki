@@ -98,5 +98,7 @@ BACKGROUND_CONVERTER
 {
     name = ModuleDecayingRTG
     adapter = BackgroundDecayingRTG
+
+    MaxError = 0.1
 }
 ```
