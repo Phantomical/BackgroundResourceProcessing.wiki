@@ -1,4 +1,4 @@
-A decaying RTG produces power at a rate that constantly changes. However, BRP doesn't directly support that. This page will show how to implement a custom module that models a decaying RTG by periodically change the rate at which it produces EC.
+A decaying RTG produces power at a rate that constantly changes. However, BRP doesn't directly support that. This page will show how to implement a custom module that models a decaying RTG by periodically changing the rate at which it produces EC.
 
 ### A little bit of math
 The power produced by an RTG at time $t$ is given by
