@@ -28,7 +28,7 @@ We can now use this to define a custom module and `ConverterBehaviour` that mode
 ```cs
 public class DecayingRTGBehaviour(double power, double halfLife, double startUT, double maxError) : ConverterBehaviour
 {
-    private static readonly double Ln2 = Math.Log(2);
+    private static readonly double Ln2 = Math.Log(2.0);
 
     [KSPField(isPersistent = true)]
     public double Power = power;
