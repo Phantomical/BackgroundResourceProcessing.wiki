@@ -138,8 +138,10 @@ BACKGROUND_CONVERTER
 }
 ```
 
-## `BackgroundMultiConverter`
+## `BackgroundSelectableConverter`
 This module does nothing on its own. Instead, it allows you to combine multiple background converters together and choose at runtime which one you want to use. If you're trying to model a more complicated converter or have a special case on an existing one then this is a useful middle ground before you resort to writing code.
+
+If you want to combine multiple converters at the same time then take a look at `BackgroundCombinationConverter`.
 
 ### Fields
 This converter has no fields of its own. Instead, you define additional `BACKGROUND_CONVERTER` blocks that contain nested converters. Those nested blocks have two differences from how you would normally write them:
@@ -154,7 +156,7 @@ We want to model converters using `BackgroundResourceConverter`, unless the conv
 BACKGROUND_CONVERTER
 {
     name = ModuleResourceConverter
-    adapter = BackgroundMultiConverter
+    adapter = BackgroundSelectableConverter
 
     BACKGROUND_CONVERTER
     {
@@ -195,6 +197,18 @@ BACKGROUND_CONVERTER
     }
 }
 ```
+
+## `BackgroundCombinationConverter`
+This converter allows you to combine the behaviours from multiple different background converters. All the internal `BACKGROUND_CONVERTER` blocks whose `condition` evaluates to true will be active at the same time.
+
+If you want to activate only one converter at a time then checkout `BackgroundSelectableConverter`.
+
+### Fields
+This converter has no fields of its own. Instead, you define additional `BACKGROUND_CONVERTER` blocks that contain nested converters. Those nested blocks have two differences from how you would normally write them:
+- You do not include the `name` field.
+- You can now add a `condition` field containing a [conditional expression][condexpr] that determines when this sub-converter should be active.
+
+Sub-converters are evaluated in the order they are declared. The first block to have its `condition` evaluate to `true` is the one that will be selected.
 
 ## `BackgroundResourceConverter`
 This is the converter for `ModuleResourceConverter`. If you have a module that is a subclass of `ModuleResourceConverter` then this class is a good place to start. Note that you can use it with anything that inherits from `BaseConverter`.
