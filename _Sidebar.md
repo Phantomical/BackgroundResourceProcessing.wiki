@@ -4,7 +4,7 @@
 
 ### Common Config Options
 - [Specifying Inputs, Outputs, and Requirements](./Specifying-Inputs,-Outputs,-and-Requirements)
-- [Conditional Expressions](./Conditional-Expressions)
+- [Expressions](./Expressions)
 
 ### [Background Converters](./Background-Converters)
 - [BackgroundConstantConverter](./Background-Converters#BackgroundConstantConverter)
