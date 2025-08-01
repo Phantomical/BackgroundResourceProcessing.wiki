@@ -20,7 +20,8 @@ BACKGROUND_CONVERTER
 
 <!-- List any common links up here -->
 [ioreqs]: ./Specifying-Inputs,-Outputs,-and-Requirements
-[condexpr]: ./Conditional-Expressions
+[condexpr]: ./Expressions
+[expr]: ./Expressions
 [`MULTIPLIER`]: #multiplier-blocks
 
 # Common Config Fields
@@ -30,9 +31,8 @@ There are a number of cases where multiple background converters have similar fu
 `MULTIPLIER` blocks allow you to specify a factor by which the recipe rates will be multiplied. They can be specified multiple times to combine together several different factors, possibly under different conditions.
 
 ### Fields
-- `Condition` - A [conditional expression][condexpr] that determines whether this multiplier block is active. Defaults to `true`.
-- `Field` - The name of a field or property on the target that will be read to get a multiplication factor.
-- `Value` - A constant multiplier value to apply.
+- `Condition` - An [expression][expr] that determines whether this multiplier block is active. Defaults to `true`.
+- `Value` - An [expression][expr] that determines the amount by which to multiply. Defaults to `1.0`.
 
 Each field is optional. If none are specified then the block is effectively a no-op.
 
@@ -49,38 +49,33 @@ MULTIPLIER
 Multiply the resource rates by the `PowerConsumption` field on the target module:
 MULTIPLIER
 {
-    Field = PowerConsumption
+    Value = %PowerConsumption
 }
 
 # Background Converters
 ## `BackgroundConstantConverter`
-This converter allows you to globally specify what inputs, outputs, and requirements there are for the target module. This makes it pretty restrictive in terms of what you can actually use it for, since you need the target module to always interact with the same resources. You may, however, find it useful as sub-converter within a `ModuleMultiConverter`.
+This converter allows you to globally specify what inputs, outputs, and requirements there are for the target module. You can use [expressions][expr] within the resource nodes, which means that this module is fairly flexible in terms of what it can do.
 
 ### Fields
 - `INPUT_RESOURCE`, `OUTPUT_RESOURCE`, and `REQUIRED_RESOURCE` - See [Specifying Inputs, Outputs, and Requirements][ioreqs].
 - `MULTIPLIER` - See [`MULTIPLIER`].
-- `ActiveCondition` - A [conditional expression][condexpr] that controls whether the converter is active. If it evaluates to `false`, then nothing will be done by this converter in the background. If not specified then it defaults to `true`.
+- `ActiveCondition` - An [expression][expr] that controls whether the converter is active. If it evaluates to `false`, then nothing will be done by this converter in the background. If not specified then it defaults to `true`.
 - `ConvertByMass` - The resource rates are specified in terms of tons and will be converted to KSP units.
 - `PushToLocalBackgroundInventory` - If true, this converter will allow output resources to be pushed to a `BackgroundInventory` on the same `PartModule`.
 - `PullFromLocalBackgroundInventory` - If true, this converter will allow input resources to be pulled from a `BackgroundInventory` on the same `PartModule`.
 
 ### Examples
-We can model the `FissionGenerator` module from Near Future Electrical. Note that we are only using `OUTPUT_RESOURCE` here to specify that it outputs ElectricCharge, the actual power generation is done by reading the `PowerGeneration` field on the target module.
+We can model the `FissionGenerator` module from Near Future Electrical.
 ```c
 BACKGROUND_CONVERTER
 {
     name = FissionGenerator
     adapter = BackgroundConstantConverter
 
-    MULTIPLIER
-    {
-        Field = PowerGeneration
-    }
-
     OUTPUT_RESOURCE
     {
         ResourceName = ElectricCharge
-        Ratio = 1.0
+        Ratio = %PowerGeneration
     }
 }
 ```
@@ -92,7 +87,7 @@ The goal of this converter is for it to be the first one you try using when addi
 
 ### Fields
 - `MULTIPLIER` - See [`MULTIPLIER`].
-- `ActiveCondition` - A [conditional expression][condexpr] that controls whether the converter is active. If it evaluates to `false`, then nothing will be done by this converter in the background. If not specified then it defaults to `true`.
+- `ActiveCondition` - An [expression][expr] that controls whether the converter is active. If it evaluates to `false`, then nothing will be done by this converter in the background. If not specified then it defaults to `true`.
 - `LastUpdateField` - The name of a field on the target module to update with the value of `Planetarium.GetUniversalTime()` when the ship is loaded back in. This is useful for suppressing existing catch-up code in favour of BRP.
 - `InputsField` - A field or property on the target module from which to read a list of inputs. If not specified then inputs will be read from the `ModuleResourceHandler` on the `PartModule`.
 - `OutputsField` - A field or property on the target module from which to read a list of outputs. If not specified then inputs will be read from the `ModuleResourceHandler` on the `PartModule`.
@@ -146,7 +141,7 @@ If you want to combine multiple converters at the same time then take a look at 
 ### Fields
 This converter has no fields of its own. Instead, you define additional `BACKGROUND_CONVERTER` blocks that contain nested converters. Those nested blocks have two differences from how you would normally write them:
 - You do not include the `name` field.
-- You can now add a `condition` field containing a [conditional expression][condexpr] that determines when this sub-converter should be active.
+- You can now add a `condition` field containing an [expression][expr] that determines when this sub-converter should be active.
 
 Sub-converters are evaluated in the order they are declared. The first block to have its `condition` evaluate to `true` is the one that will be selected.
 
@@ -160,11 +155,7 @@ BACKGROUND_CONVERTER
 
     BACKGROUND_CONVERTER
     {
-        // You can't write strings directly in conditional expressions
-        // so you need to put them as a field on the config node
-        LFOx = LF+Ox
-
-        condition = %ConverterName == @LFOx
+        condition = %ConverterName == "LF+Ox"
         adapter = BackgroundConstantConverter
 
         MULTIPLIER
@@ -206,7 +197,7 @@ If you want to activate only one converter at a time then checkout `BackgroundSe
 ### Fields
 This converter has no fields of its own. Instead, you define additional `BACKGROUND_CONVERTER` blocks that contain nested converters. Those nested blocks have two differences from how you would normally write them:
 - You do not include the `name` field.
-- You can now add a `condition` field containing a [conditional expression][condexpr] that determines when this sub-converter should be active.
+- You can now add a `condition` field containing an [expression][expr] that determines when this sub-converter should be active.
 
 Sub-converters are evaluated in the order they are declared. The first block to have its `condition` evaluate to `true` is the one that will be selected.
 
@@ -215,9 +206,9 @@ This is the converter for `ModuleResourceConverter`. If you have a module that i
 
 ### Fields
 - `MULTIPLIER` - See [`MULTIPLIER`].
-- `ActiveCondition` - A [conditional expression][condexpr] that specifies when this converter should be considered active. If not specified then a sane default for the specific converter module will be used.
-- `UsePreparedRecipe` - A [conditional expression][condexpr] that specifies whether the recipe returned by `PrepareRecipe` should be used. If `false` then the recipe will be extracted from the `Inputs`, `Outputs`, and `Required` fields. Defaults to `true`.
-- `UseCurrentEfficiency` - A [conditional expression][condexpr] that specifies whether the current efficiency of the converter should be used or whether we should instead compute the optimal efficiency and use that. Defaults to `false`.
+- `ActiveCondition` - A [expression][expr] that specifies when this converter should be considered active. If not specified then a sane default for the specific converter module will be used.
+- `UsePreparedRecipe` - A [expression][expr] that specifies whether the recipe returned by `PrepareRecipe` should be used. If `false` then the recipe will be extracted from the `Inputs`, `Outputs`, and `Required` fields. Defaults to `true`.
+- `UseCurrentEfficiency` - A [expression][expr] that specifies whether the current efficiency of the converter should be used or whether we should instead compute the optimal efficiency and use that. Defaults to `false`.
 - `OverrideEfficiency` - An override for the computed efficiency bonus. Useful if you want to compute a custom efficiency bonus using `MULTIPLIER` blocks.
 
 ### Examples
