@@ -82,6 +82,26 @@ BACKGROUND_CONVERTER
 }
 ```
 
+As a more complicated example, the `FusionReactor` module from Far Future Technologies has multiple different modes and we need to select the `InputList` and `OutputList` that correspond to the active one.
+```c
+BACKGROUND_CONVERTER
+{
+    name = FusionReactor
+    adapter = BackgroundConstantConverter
+
+    ActiveCondition = %Enabled
+    InputList = %modes[%currentModeIndex].inputs
+    OutputList = %modes[%currentModeIndex].outputs
+
+    OUTPUT_RESOURCE
+    {
+        ResourceName = ElectricCharge
+        Ratio = %modes[%currentModeIndex].powerGeneration
+        FlowMode = ALL_VESSEL
+    }
+}
+```
+
 ## `BackgroundGenericConverter`
 This converter works by reading the input and output rates out of the target module. It is flexible in how it does so, but by default it will read them out of the `ModuleResourceHandler` attached on the `PartModule`. Alternatively, you can provide the names of fields or properties that it will attempt to read a list out of.
 
