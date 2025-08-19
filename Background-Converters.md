@@ -60,6 +60,8 @@ This converter allows you to globally specify what inputs, outputs, and requirem
 - `INPUT_RESOURCE`, `OUTPUT_RESOURCE`, and `REQUIRED_RESOURCE` - See [Specifying Inputs, Outputs, and Requirements][ioreqs].
 - `MULTIPLIER` - See [`MULTIPLIER`].
 - `ActiveCondition` - An [expression][expr] that controls whether the converter is active. If it evaluates to `false`, then nothing will be done by this converter in the background. If not specified then it defaults to `true`.
+- `InputList` - An [expression][expr] that evaluates to a list of inputs to add to those specified in `INPUT_RESOURCE` blocks. This can be any expression that evaluates to an `IEnumerable<ResourceRatio>` or `IEnumerable<ModuleResource>`.
+- `OutputList` - An [expression][expr] that evaluates to a list of outputs to add to those specified in `OUTPUT_RESOURCE` blocks. This can be any expression that evaluates to an `IEnumerable<ResourceRatio>` or `IEnumerable<ModuleResource>`.
 - `ConvertByMass` - The resource rates are specified in terms of tons and will be converted to KSP units.
 - `PushToLocalBackgroundInventory` - If true, this converter will allow output resources to be pushed to a `BackgroundInventory` on the same `PartModule`.
 - `PullFromLocalBackgroundInventory` - If true, this converter will allow input resources to be pulled from a `BackgroundInventory` on the same `PartModule`.
