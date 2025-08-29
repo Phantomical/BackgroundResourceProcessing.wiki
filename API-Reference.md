@@ -148,3 +148,5 @@ This is the main vessel module that contains the background simulation.
 [`ModuleBehaviour`]: https://github.com/Phantomical/BackgroundResourceProcessing/blob/main/src/BackgroundResourceProcessing/Converter/BackgroundConverter.cs#L19
 [`ConverterBehaviour`]: https://github.com/Phantomical/BackgroundResourceProcessing/blob/main/src/BackgroundResourceProcessing/Converter/BackgroundConverter.cs#L19
 [`ConstantConverter`]: https://github.com/Phantomical/BackgroundResourceProcessing/blob/main/src/BackgroundResourceProcessing/Behaviour/ConstantConverter.cs#L9
+[`BackgroundEmptyInventory`]: ./Background-Inventories#BackgroundEmptyInventory
+[`BackgroundGenericInventory`]: ./Background-Inventories#BackgroundGenericInventory
