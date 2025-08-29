@@ -25,5 +25,12 @@
 - [BackgroundSpaceObjectMass](./Background-Inventories#BackgroundSpaceObjectMass)
 - [ModuleAdapter](./Background-Inventories#ModuleAdapter)
 
+### [API Reference](./API-Reference)
+- [BackgroundConverter](./API-Reference#BackgroundConverter)
+- [BackgroundInventory](./API-Reference#BackgroundInventory)
+- [ConverterBehaviour](./API-Reference#ConverterBehaviour)
+- [BackgroundResourceProcessor](./API-Reference#BackgroundResourceProcessor)
+- [ResourceSimulator](./API-Reference#ResourceSimulator)
+
 ### Examples
 - [Implementing a decaying RTG](./Implementing-a-decaying-RTG)
