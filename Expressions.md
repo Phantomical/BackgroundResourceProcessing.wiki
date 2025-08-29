@@ -96,6 +96,24 @@ MULTIPLIER
 
 </details>
 
+### Function Calls
+- `<func>(<args>*)`
+
+You can also directly call functions on the target module, or nested objects within.
+
+<details>
+<summary>Examples</summary>
+
+Multiply rates by the value of the `TemperatureEfficiency` curve evaluated at a specific value.
+```c
+MULTIPLIER
+{
+    Value = %TemperatureEfficiency.Evaluate(750)
+}
+```
+
+</summary>
+
 ## Builtins
 - `$<builtin>`
 
