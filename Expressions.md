@@ -112,7 +112,7 @@ MULTIPLIER
 }
 ```
 
-</summary>
+</details>
 
 ## Builtins
 - `$<builtin>`
