@@ -135,6 +135,9 @@ MULTIPLIER
 
 </details>
 
+### `$Infinity`
+An infinite double value. Equivalent to `double.PositiveInfinity` in C#. Useful for background inventories that don't have a defined max amount.
+
 ## Operators
 Operators follow the same precedence rules as they would in C#. See the C# [operator precedence] for full precedence rules.
 
