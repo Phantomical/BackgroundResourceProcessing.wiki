@@ -21,7 +21,7 @@
 
 ### [Background Inventories](./Background-Inventories)
 - [BackgroundEmptyInventory](./Background-Inventories#BackgroundEmptyInventory)
-- [BackgroundScienceInventory](./Background-Inventories#BackgroundScienceInventory)
+- [BackgroundGenericInventory](./Background-Inventories#BackgroundGenericInventory)
 - [BackgroundSpaceObjectMass](./Background-Inventories#BackgroundSpaceObjectMass)
 - [ModuleAdapter](./Background-Inventories#ModuleAdapter)
 
