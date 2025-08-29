@@ -25,8 +25,5 @@
 - [BackgroundSpaceObjectMass](./Background-Inventories#BackgroundSpaceObjectMass)
 - [ModuleAdapter](./Background-Inventories#ModuleAdapter)
 
-### [Part Modules](./Part-Modules)
-- [ModuleBackgroundConstantConverter](./Part-Modules#ModuleBackgroundConstantConverter)
-
 ### Examples
 - [Implementing a decaying RTG](./Implementing-a-decaying-RTG)
