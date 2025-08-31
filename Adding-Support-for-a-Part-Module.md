@@ -7,6 +7,8 @@ So you have a part module that does something and you want to have Background Re
 [`BackgroundCometDrill`]: ./Background-Converters#BackgroundCometDrill
 [`BackgroundGenericConverter`]: ./Background-Converters#BackgroundGenericConverter
 [`BackgroundConstantConverter`]: ./Background-Converters#BackgroundConstantConverter
+[`SelectAll`]: ./Background-Converters#SelectAll
+[`SelectFirst`]: ./Background-Converters#SelectFirst
 
 ## Getting Started
 BRP determines the background behaviour for a part module by using what I call an adapter. This is a class that translates between a KSP `PartModule` and a representation that the background simulation can use. To declare a background adapter for a part module you declare a `BACKGROUND_CONVERTER` block that tells BRP which adapter to use. This looks roughly like this:
@@ -63,7 +65,7 @@ The most straightforward cases are where the part module you want to add support
       adapter = BackgroundCometDrill
   }
   ```
-- `ModuleScienceConverter`: As long as your derived module doesn't really change the behaviour of the science lab then you can use ModuleManager to copy its configuration. If not, then continue on below so you can write your own config below.
+- `ModuleScienceConverter`: As long as your derived module doesn't really change the behaviour of the science lab then you can use ModuleManager to copy its configuration. If not, then continue on below so you can write your own config.
   ```c
   +BACKGROUND_CONVERTER[ScienceLab]
   {
@@ -134,4 +136,112 @@ BACKGROUND_CONVERTER
 ```
 Now none of NFE's parts use `FissionGenerator` anymore, since it has been replaced by a module from SystemHeat, so this definition isn't very useful.
 
-[`FusionReactor`]
+[`FusionReactor`](https://github.com/post-kerbin-mining-corporation/FarFutureTechnologies/blob/master/Source/FarFutureTechnologies/Modules/FusionReactor.cs) from Far Future Technologies is a decent example of a more complicated setup. It has a bunch of different modes and allows changing configurations between them. We need to get the current power generation, as well as the input and output resource lists be inspecting the current mode. Luckily, you can do that with expressions:
+```c
+BACKGROUND_CONVERTER
+{
+    name = FusionReactor
+    adapter = BackgroundConstantConverter
+
+    ActiveCondition = %Enabled
+    // Read the inputs from the modes list
+    InputList = %modes[%currentModeIndex].inputs
+    OutputList = %modes[%currentModeIndex].outputs
+
+    // EC is handled separately by the module so we also need to
+    // define an extra output resource node to handle it.
+    OUTPUT_RESOURCE
+    {
+        ResourceName = ElectricCharge
+        Ratio = %modes[%currentModeIndex].powerGeneration
+        FlowMode = ALL_VESSEL
+    }
+}
+```
+
+## SelectFirst: Selecting between multiple converters
+Sometimes you have part modules that behave differently depending on how the user has configured them. Maybe you can explicitly configure the throttle, or your fancy warp drive has different conditions depending on whether it is currently charging or warping. In any case, you want to choose between multiple different converters depending on a condition.
+
+This is exactly what [`SelectFirst`] is for. You define a top level `BACKGROUND_CONVERTER` node that has its `adapter` set to `SelectFirst`, then define a bunch more `BACKGROUND_CONVERTER` blocks within and it'll use the first one whose `condition` evaluates to true (or is just not present).
+
+<details>
+<summary>
+As an example, here's the config for 
+<a
+  href="https://github.com/post-kerbin-mining-corporation/SystemHeat/blob/master/SystemHeat/SystemHeat/Modules/ModuleSystemHeatFissionReactor.cs"
+><code>ModuleSystemHeatFissionReactor</code></a>.
+</summary>
+
+A SystemHeat fission reactor has two modes that we care about:
+- Manual throttle control
+- Automatic throttle control
+
+When in manual mode we want the reactor to keep running at the configured rate as long as it has fuel to burn. However, when in automatic mode we want to let the background simulation take care of managing throttling appropriately.
+
+The config we end up with looks like this:
+```c
+BACKGROUND_CONVERTER
+{
+    name = ModuleSystemHeatFissionReactor
+    adapter = SelectFirst
+
+    ActiveCondition = %Enabled
+
+    // For manual control we pre-apply the throttle to all resource rates and
+    // then set DumpExcess = True on the EC output so that the reactor always
+    // runs at the designated throttle (unless it runs out of resources).
+    BACKGROUND_CONVERTER
+    {
+        condition = %ManualControl
+        adapter = BackgroundConstantConverter
+        
+        InputList = %inputs
+        OutputList = %outputs
+
+        LastUpdateField = LastUpdateTime
+
+        OUTPUT_RESOURCE
+        {
+            condition = %GeneratesElectricity
+
+            ResourceName = ElectricCharge
+            // We multiply everything by %CurrentThrottle * 0.01 but we don't
+            // want to apply that to electrical generation so we divide in advance.
+            Ratio = %ElectricalGeneration.Evaluate(%CurrentThrottle) / (%CurrentThrottle * 0.01)
+            DumpExcess = True
+            FlowMode = ALL_VESSEL
+        }
+
+        MULTIPLIER
+        {
+            Value = %CurrentThrottle * 0.01
+        }
+    }
+
+    BACKGROUND_CONVERTER
+    {
+        adapter = BackgroundConstantConverter
+
+        InputList = %inputs
+        OutputList = %outputs
+
+        LastUpdateField = LastUpdateTime
+
+        OUTPUT_RESOURCE
+        {
+            condition = %GeneratesElectricity
+
+            ResourceName = ElectricCharge
+            Ratio = %ElectricalGeneration.Evaluate(100)
+            DumpExcess = False
+            FlowMode = ALL_VESSEL
+        }
+    }
+}
+```
+
+When the manual throttle is enabled we use a `MULTIPLIER` to scale everything by the throttle amount. However, when it is not enabled we can just configured ratios along with evaluating the `ElectrictalGeneration` curve at full-throttle.
+
+</details>
+
+## Background Inventories: Handling things that are not KSP resources
