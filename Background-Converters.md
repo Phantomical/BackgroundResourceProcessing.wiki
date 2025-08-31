@@ -311,6 +311,108 @@ BACKGROUND_CONVERTER
 
 </details>
 
+## `BackgroundResourceRelativeCoverter`
+This converter allows you to create rates that are multiplied by the amount of resource that is present on the vessel. This is useful if you want to simulate processes that have exponential decay, such as science labs or resource boiloff.
+
+The way that this converter works is that it determines how much of the resource specified by `RelativeResource` is available and then the rates are computed as `amount * Ratio`. If you have rates that should be fixed, then you can set `Fixed = true` within the `INPUT_RESOURCE` or `OUTPUT_RESOURCE` block.
+
+### Fields
+- `INPUT_RESOURCE` and `OUTPUT_RESOURCE` - See [Specifying Inputs, Outputs, and Requirements][ioreqs]. You can also add a boolean `Fixed` [conditional expression][expr] to indicate whether this input/output is a fixed rate and should not be multiplied by the resource amount.
+- `REQUIRED_RESOURCE` - See [Specifying Inputs, Outputs, and Requirements][ioreqs].
+- `MULTIPLIER` - See [`MULTIPLIER`].
+- `INVENTORY_LINK` - See [`INVENTORY_LINK`].
+- `ActiveCondition` - A [conditional expression][expr] that controls whether this converter is active. Defaults to `true`.
+- `RelativeResource` - The name of the resource whose amount will be used. This field is required.
+- `FlowMode` - The flow mode that will be used to determine which resource inventories are taken into account when computing the resource amount. Defaults to `NULL`.
+- `MaxError` - The maximum amount of error to allow when computing the next changepoint. Defaults to `0.1`.
+- `MinChangepointDelta` - The minimum amount of time that must pass between consecutive changepoints. This is necessary to avoid an extremely large number of changepoints if the resource is being used up. Defaults to 600 seconds.
+- `PushToLocalBackgroundInventory` - If `true`, then this converter will be able to push to any background inventories on the same module.
+- `PullFromLocalBackgroundInventory` - If `true`, then this converter will be able to pull from any background inventories on the same module.
+- `LastUpdateField` - A field to overwrite with the current time while the vessel is being restored. Useful for suppressing existing catch-up code on the target module.
+
+### Notes
+- The relevant inventories for `RelativeResource` are determined using `REQUIRED` relations. For normal part resources this is just the set of resources that the converter can pull from, but any `INVENTORY_LINK`s you add need to have `REQUIRED` specified to count.
+- Be careful setting `MinChangepointDelta` to anything lower than 600s. Changepoints are expensive and the combination of a regular converter and a resource relative converter both consuming resources from the same inventory will lead to a ton of changepoints.
+
+<details>
+<summary>
+
+### Examples
+
+</summary>
+
+We can represent a stock science converter using `BackgroundResourceRelativeConverter`. The rate at which a science lab consumes data and produces science is proportional to the amount of data currently stored within the science lab on the same part.
+
+```c
+BACKGROUND_CONVERTER
+{
+    name = ModuleScienceConverter
+    adapter = BackgroundResourceRelativeConverter
+
+    ActiveCondition = %IsActivated
+
+    RelativeResource = BRPScienceLabData
+    FlowMode = NO_FLOW
+
+    // EC usage is doesn't depend on the amount of data available so we
+    // set Fixed = true
+    INPUT_RESOURCE
+    {
+        ResourceName = ElectricCharge
+        Ratio = %powerRequirement
+        FlowMode = ALL_VESSEL
+        Fixed = true
+    }
+
+    INPUT_RESOURCE
+    {
+        ResourceName = BRPScienceLabData
+        Ratio = %dataProcessingMultiplier * %.GetScientists() / $Math.Pow(10, %researchTime)
+        FlowMode = NO_FLOW
+    }
+
+    OUTPUT_RESOURCE
+    {
+        ResourceName = BRPScience
+        Ratio = %scienceMultiplier * %dataProcessingMultiplier * %.GetScientists() / $Math.Pow(10, %researchTime)
+        FlowMode = NO_FLOW
+        DumpExcess = false
+    }
+
+    // The resources themselves are stored in the ScienceLab on the same part,
+    // so we need to link things together
+    INVENTORY_LINK
+    {
+        Relation = ALL
+        Target = %Lab
+    }
+}
+
+// Since stored science and data are not actual resources, we need to create
+// a background inventory that maps between their fields and actual resources.
+BACKGROUND_INVENTORY
+{
+    name = ModuleScienceLab
+    adapter = BackgroundGenericInventory
+
+    RESOURCE
+    {
+        ResourceName = BRPScienceLabData
+        MaxAmount = %dataStorage
+        Field = dataStored
+    }
+
+    RESOURCE
+    {
+        ResourceName = BRPScience
+        MaxAmount = %Converter.scienceCap ?? $Infinity
+        Field = storedScience
+    }
+}
+```
+
+</details>
+
 ## `BackgroundResourceConverter`
 This is the converter for `ModuleResourceConverter`. If you have a module that is a subclass of `ModuleResourceConverter` then this class is a good place to start. Note that you can use it with anything that inherits from `BaseConverter`.
 
