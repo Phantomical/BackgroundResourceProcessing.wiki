@@ -5,6 +5,7 @@
 ### Common Config Options
 - [Specifying Inputs, Outputs, and Requirements](./Specifying-Inputs,-Outputs,-and-Requirements)
 - [Expressions](./Expressions)
+- [Multipliers](./Multipliers)
 
 ### [Background Converters](./Background-Converters)
 - [SelectFirst](./Background-Converters#SelectFirst)
