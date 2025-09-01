@@ -44,6 +44,13 @@ When doing more advanced you may find yourself wanting to indicate that your con
 <details>
 <summary>
 
+## `PRIORITY` blocks
+Priority blocks allow you to state which converters should be preferred to run over the others. They can range from `10` to `-10` and larger priority values are preferred over smaller ones. You can use `PRIORITY` blocks on any background converter and, unless the module explicitly overrides it, the default priority if no `PRIORITY` blocks are specified is `0`.
+
+### Fields
+- `Condition` - A [conditional expression][expr] that determines whether this priority block applies. Defaults to true. The first priority block to have its condition evaluate to `true` is the one that determines the priority.
+- `Value` - The priority value for this block. Defaults to 0.
+
 ### Examples
 
 </summary>
