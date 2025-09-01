@@ -1,6 +1,6 @@
 ## For Modders
 - [How BRP Models Vessels](./How-BRP-Models-Vessels)
-- [Adding Background Behaviour for a PartModule](./Adding-Background-Behaviour-For-a-PartModule)
+- [Adding Support for a Part Module](./Adding-Support-for-a-Part-Module)
 
 ### Common Config Options
 - [Specifying Inputs, Outputs, and Requirements](./Specifying-Inputs,-Outputs,-and-Requirements)
