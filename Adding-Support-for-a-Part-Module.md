@@ -11,6 +11,7 @@ So you have a part module that does something and you want to have Background Re
 [`SelectAll`]: ./Background-Converters#SelectAll
 [`SelectFirst`]: ./Background-Converters#SelectFirst
 [`INVENTORY_LINK`]: ./Background-Converters#INVENTORY_LINK-blocks
+[`PRIORITY`]: ./Background-Converters#PRIORITY-blocks
 [`BackgroundGenericInventory`]: ./Background-Inventories#BackgroundGenericInventory
 
 ## Getting Started
@@ -371,5 +372,126 @@ Also note that since `BRPScience` and `BRPScienceLabData` come from background i
 </details>
 
 ## Advanced Pattern: Consuming a resource to prevent the loss of another
+This pattern tends to come up somewhat frequently: you've got a part that consumes a resource (usually EC), if there's not enough EC for it to use then it starts losing its contents. Examples of this pattern include CryoTanks, the antimatter tank from FFT, and the warp drive from KSPIe. You can't represent this with a single converter but you can make it work if you chain together multiple.
 
+To do this we'll need a few different pieces:
+- A resource to represent the "potential" loss.
+- The [`SelectAll`] background converter so that we can link together multiple different converters.
+- The use of [`PRIORITY`] blocks so that one converter gets preferred over the other.
+
+In effect this allows us to write an if-statement that gets evaluated by the simulation solver.
+
+Here's how this looks for `ModuleAntimatterTank` from Far Future Technologies:
+```c
+
+RESOURCE_DEFINITION
+{
+    name = BRPAntimatterDetonationPotential
+
+    displayName = #LOC_BRP_AntimatterDetonationPotential_DisplayName
+    abbreviation = #LOC_BRP_AntimatterDetonationPotential_Abbreviation
+
+    density = 0
+    unitCost = 0
+    hsp = 1
+    flowMode = NO_FLOW
+    transfer = NONE
+    isTweakable = False
+    isVisible = False
+    volume = 1
+}
+
+BACKGROUND_CONVERTER
+{
+    name = ModuleAntimatterTank
+    adapter = SelectAll
+
+    // This converter constantly creates antimatter detonation potential
+    // as long as there is some antimatter in the tank.
+    BACKGROUND_CONVERTER
+    {
+        adapter = BackgroundConstantConverter
+
+        OUTPUT_RESOURCE
+        {
+            ResourceName = BRPAntimatterDetonationPotential
+            Ratio = 1.0
+            DumpExcess = true
+            FlowMode = NO_FLOW
+        }
+
+        // It is not possible to create a constraint that represents
+        // x > 0. Instead we pick some small value and use that, so we
+        // get x >= 1e-5.
+        REQUIRED_RESOURCE
+        {
+            ResourceName = %FuelName
+            Amount = 1e-5
+            FlowMode = NO_FLOW
+            Constraint = AT_LEAST
+        }
+    }
+
+    // This converter has a high priority and consumes EC and detonation
+    // potential, which 
+    BACKGROUND_CONVERTER
+    {
+        condition = %ContainmentEnabled
+        adapter = BackgroundConstantConverter
+
+        INPUT_RESOURCE
+        {
+            ResourceName = BRPAntimatterDetonationPotential
+            Ratio = 1.0
+            FlowMode = NO_FLOW
+        }
+
+        INPUT_RESOURCE
+        {
+            ResourceName = ElectricCharge
+            Ratio = %ContainmentCost
+        }
+    }
+
+    BACKGROUND_CONVERTER
+    {
+        adapter = BackgroundConstantConverter
+
+        PullFromLocalBackgroundInventory = true
+
+        INPUT_RESOURCE
+        {
+            ResourceName = BRPAntimatterDetonationPotential
+            Ratio = 1.0
+            FlowMode = NO_FLOW
+        }
+
+        INPUT_RESOURCE
+        {
+            ResourceName = %FuelName
+            Ratio = %DetonationRate * $Settings[FFT][FarFutureTechnologiesSettings_AntimatterContainment].detonationRate
+            FlowMode = NO_FLOW
+        }
+
+        PRIORITY
+        {
+            Value = -10
+        }
+    }
+
+    INVENTORY_LINK
+    {
+        Relation = PUSH_AND_PULL
+        Target = %
+    }
+}
+
+BACKGROUND_INVENTORY
+{
+    name = ModuleAntimatterTank
+    adapter = BackgroundEmptyInventory
+
+    ResourceName = BRPAntimatterDetonationPotential
+}
+```
 
