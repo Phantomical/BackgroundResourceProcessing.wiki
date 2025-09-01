@@ -498,3 +498,5 @@ BACKGROUND_INVENTORY
 }
 ```
 
+## Going Beyond: Writing custom background converters
+If none of the options above work for your part module then it is likely you are going to have to write some custom code in order to implement it. That is not covered by this page but you can take a look at the existing mod integrations to see what this might look like.
