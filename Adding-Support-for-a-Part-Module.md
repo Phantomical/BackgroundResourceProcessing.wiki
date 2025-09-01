@@ -110,7 +110,7 @@ BACKGROUND_CONVERTER
 Basically, if the core is currently hibernating (its `hibernation` field is true), then we multiply all the rates by the value of the `hibernationMultiplier` field.
 
 > [!IMPORTANT]
-> If the part module has behaviour that changes over time due to external factors (not it running out of resources or places to put resources) then `BackgroundGenericConverter` will _not_ work for it. It computes a set of rates when the vessel is unloaded and those are assumed to remain constant while the vessel is unloaded.
+> If the part module has behaviour that changes over time due to external factors (i.e. anything other than it running out of resources to consume or space to put resources) then `BackgroundGenericConverter` will _not_ work for it. It computes a set of rates when the vessel is unloaded and those are assumed to remain constant while the vessel is unloaded.
 >
 > Some examples of things that cannot be modelled using `BackgroundGenericConverter` are
 > - Solar Panels
