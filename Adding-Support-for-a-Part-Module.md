@@ -433,7 +433,7 @@ BACKGROUND_CONVERTER
     }
 
     // This converter has a high priority and consumes EC and detonation
-    // potential, which 
+    // potential, which prevents the converter below from running.
     BACKGROUND_CONVERTER
     {
         condition = %ContainmentEnabled
@@ -453,11 +453,11 @@ BACKGROUND_CONVERTER
         }
     }
 
+    // If there's no EC (or the converter above is otherwise disabled)
+    // then this converter will remove antimatter from the tank.
     BACKGROUND_CONVERTER
     {
         adapter = BackgroundConstantConverter
-
-        PullFromLocalBackgroundInventory = true
 
         INPUT_RESOURCE
         {
@@ -479,6 +479,9 @@ BACKGROUND_CONVERTER
         }
     }
 
+    // We're using a size-zero background inventory to link these
+    // all together, so we need to make sure all the converters here
+    // are connected to it.
     INVENTORY_LINK
     {
         Relation = PUSH_AND_PULL
