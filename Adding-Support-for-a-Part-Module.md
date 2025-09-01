@@ -7,8 +7,11 @@ So you have a part module that does something and you want to have Background Re
 [`BackgroundCometDrill`]: ./Background-Converters#BackgroundCometDrill
 [`BackgroundGenericConverter`]: ./Background-Converters#BackgroundGenericConverter
 [`BackgroundConstantConverter`]: ./Background-Converters#BackgroundConstantConverter
+[`BackgroundResourceRelativeConverter`]: ./Background-Converters#BackgroundResourceRelativeConverter
 [`SelectAll`]: ./Background-Converters#SelectAll
 [`SelectFirst`]: ./Background-Converters#SelectFirst
+[`INVENTORY_LINK`]: ./Background-Converters#INVENTORY_LINK-blocks
+[`BackgroundGenericInventory`]: ./Background-Inventories#BackgroundGenericInventory
 
 ## Getting Started
 BRP determines the background behaviour for a part module by using what I call an adapter. This is a class that translates between a KSP `PartModule` and a representation that the background simulation can use. To declare a background adapter for a part module you declare a `BACKGROUND_CONVERTER` block that tells BRP which adapter to use. This looks roughly like this:
@@ -240,8 +243,133 @@ BACKGROUND_CONVERTER
 }
 ```
 
-When the manual throttle is enabled we use a `MULTIPLIER` to scale everything by the throttle amount. However, when it is not enabled we can just configured ratios along with evaluating the `ElectrictalGeneration` curve at full-throttle.
+When the manual throttle is enabled we use a `MULTIPLIER` to scale everything by the throttle amount. However, when it is not enabled we can just configured ratios along with evaluating the `ElectricalGeneration` curve at full-throttle.
 
 </details>
 
 ## Background Inventories: Handling things that are not KSP resources
+At some point you will find that you want to manage things that are not KSP resources can be modelled as resources. Things like Science and Data in a Science Lab, the mass of an asteroid, or extraplanetary launchpad's "Work Hours". For this, BRP has the concept of _Background Inventories_. These are module adapters, but instead of producing converters, they instead produce one or more inventories that only exist within the background simulation. When the ship is loaded back in they can then (optionally) convert those inventory values back into whatever they were sourced from.
+
+Declaring a background inventory looks like this:
+```c
+BACKGROUND_INVENTORY
+{
+    name = YourPartModule
+    adapter = SomeBackgroundInventory
+
+    // Configuration for the background inventory goes here
+}
+```
+
+The usual pattern of using a background inventory goes something like this:
+- You declare a new resource that will be used by the background simulation.
+- You declare a `BACKGROUND_INVENTORY` block that maps between that resource and a part module.
+- You then link background converters to the background inventory using [`INVENTORY_LINK`] blocks.
+
+> [!NOTE]
+> Connections between background inventories is much more manual than for regular part resources. BRP will connect regular part resources according to KSP's flow rules, but background inventories must be explicitly connected to the relevant converter.
+
+The most common background inventory you will find yourself using is [`BackgroundGenericInventory`]. It allows you to map fields on the target part module into resources and also restore the inventory amount back to those fields.
+
+<details>
+<summary>
+As an example, here's what the `BACKGROUND_INVENTORY` definition for `ModuleScienceLab` looks like
+</summary>
+
+BACKGROUND_INVENTORY
+{
+    name = ModuleScienceLab
+    adapter = BackgroundGenericInventory
+
+    RESOURCE
+    {
+        ResourceName = BRPScienceLabData
+        MaxAmount = %dataStorage
+        Field = dataStored
+    }
+
+    RESOURCE
+    {
+        ResourceName = BRPScience
+        MaxAmount = %Converter.scienceCap ?? $Infinity
+        Field = storedScience
+    }
+}
+
+In this case we end up creating two resource inventories: one to hold the science data and one to hold the resulting science. The initial amount in each inventory is gotten by reading a field off the `ModuleScienceLab` (`dataStored` and `storedScience, respectively). Then there are other expressions for adjusting the other properties of the inventory.
+
+> [!INFO]
+> If you don't want to restore the value back into a field then you can just specify `Amount` with an [expression](./Expression) (e.g. `Amount = %dataStored`). You can even specify both to restore the amount to a different field then you are reading it from, though I have no idea why you might want to do this.
+
+</details>
+
+## Exponential Decay & Resource-Relative Rates
+Up until this point all the converters we have looked at have had constant maximum rates. They might get throttled as part of the background simulation due to resource constraints, but their maximum rates do not change. This works for many things within KSP, but not all. One of the more common types of non-constant rates is one where the resource rate is proportional to the amount of some resource present.
+
+A few examples of this type of thing are:
+- Science Labs: data is produced and science is consumed at a rate proportional to how much data is stored in the lab.
+- Cryo Tank Boiloff: the boiloff rate is proportional to the amount of cryogenic fuel stored in the tank.
+
+For this you can use [`BackgroundResourceRelativeConverter`].
+
+<details>
+<summary>
+As an example, here's how <code>ModuleScienceConverter</code>'s behaviour is defined.
+</summary>
+
+```c
+BACKGROUND_CONVERTER
+{
+    name = ModuleScienceConverter
+    adapter = BackgroundResourceRelativeConverter
+
+    ActiveCondition = %IsActivated
+
+    RelativeResource = BRPScienceLabData
+    FlowMode = NO_FLOW
+
+    MaxError = 0.1
+
+    INPUT_RESOURCE
+    {
+        ResourceName = ElectricCharge
+        Ratio = %powerRequirement
+        FlowMode = ALL_VESSEL
+        Fixed = true
+    }
+
+    INPUT_RESOURCE
+    {
+        ResourceName = BRPScienceLabData
+        Ratio = %dataProcessingMultiplier * %.GetScientists() / $Math.Pow(10, %researchTime)
+        FlowMode = NO_FLOW
+    }
+
+    OUTPUT_RESOURCE
+    {
+        ResourceName = BRPScience
+        Ratio = %scienceMultiplier * %dataProcessingMultiplier * %.GetScientists() / $Math.Pow(10, %researchTime)
+        FlowMode = NO_FLOW
+        DumpExcess = false
+    }
+
+    INVENTORY_LINK
+    {
+        Relation = ALL
+        Target = %Lab
+    }
+}
+```
+
+This also serves as a decent demonstration of more complicated expressions. Note the following:
+- The EC consumed is not relative to the amount of data stored within the lab, so we set `Fixed = true` on that input.
+- Both data and science are relative though, so they do not set `Fixed = true`.
+- The inventories that are considered when computing the amount of `BRPScienceLabData` to use follow the same rules as when calculating which inventories count for `REQUIRED_RESOURCE` blocks: for regular part resources it is as if it were pulling from the part, for background inventories you need to have the `REQUIRED` flag set in the `Relation` field.
+
+Also note that since `BRPScience` and `BRPScienceLabData` come from background inventories on the linked Science Lab we need to define a `INVENTORY_LINK` block that links the converter to it.
+
+</details>
+
+## Advanced Pattern: Consuming a resource to prevent the loss of another
+
+
