@@ -13,7 +13,7 @@ $$P_0 (1-\epsilon) = P_0 2^{-t/h}$$
 
 which gives us that
 
-$$t = -h \ln_2 (1 - \epsilon)$$
+$$t = -h \log_2 (1 - \epsilon)$$
 
 Here's what our stepwise approximation looks like for $h = 2$ and $\epsilon = 0.1$
 
