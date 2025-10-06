@@ -26,18 +26,30 @@ We can now use this to define a custom module and `ConverterBehaviour` that mode
 `ConverterBehaviour`s are what BRP uses to model the ship when it is not active. If we want custom behaviour then we will need to write one. Luckily, it is not too difficult. Here is what ours looks like
 
 ```cs
-public class DecayingRTGBehaviour(double power, double halfLife, double startUT, double maxError) : ConverterBehaviour
+public class DecayingRTGBehaviour : ConverterBehaviour
 {
     private static readonly double Ln2 = Math.Log(2.0);
 
     [KSPField(isPersistent = true)]
-    public double Power = power;
+    public double Power;
     [KSPField(isPersistent = true)]
-    public double HalfLife = halfLife;
+    public double HalfLife;
     [KSPField(isPersistent = true)]
-    public double MaxError = maxError;
+    public double MaxError;
     [KSPField(isPersistent = true)]
-    public double StartUT = startUT;
+    public double StartUT;
+
+    // All behaviours need to include a default constructor so that they can be constructed
+    // as part of deserialization.
+    public DecayingRTGBehaviour() { }
+
+    public DecayingRTGBehaviour(double power, double halfLife, double startUT, double maxError)
+    {
+        this.Power = power;
+        this.HalfLife = halfLife;
+        this.MaxError = maxError;
+        this.StartUT = startUT;
+    }
 
     public override ConverterResources GetResources(VesselState state)
     {
